@@ -52,6 +52,12 @@ MORE = [
     ("m-sentryx", "SentryX", "Detects a two-wheeler crash and texts the rider's location", "ESP32"),
 ]
 
+CERTIFICATIONS = [
+    ("Front-End Course", "Meta, Coursera", ["meta/0467DF", "coursera/0056D2"]),
+    ("SQL (Advanced)", "HackerRank", ["hackerrank/00753F"]),
+    ("Version Control", "Meta, Coursera", ["meta/0467DF", "coursera/0056D2"]),
+]
+
 PAPER, INK, MUTED, RED = "#f3efe4", "#1a1916", "#6b6558", "#a12a20"
 SERIF = "Georgia,'Times New Roman',serif"
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
@@ -360,37 +366,47 @@ def projects():
               text(24, 66, title, 26, font_weight=700), rect(24, 80, 372, 2), rect(24, 84, 372, .7),
               paragraph(24, 106, about, 53, 13, 18), rect(24, 176, 372, .7), text(24, 193, stack, 11, MUTED, MONO)]
         save(name, 420, 210, f"{title}: {about}", p)
+
+
+def strip(height, top=False, bottom=False):
+    """One slice of a single long sheet. Slices stack with no gap in the README."""
+    y1, y2 = 7.5 if top else 0, height - 7.5 if bottom else height
+    p = [rect(0, 0, 840, height, PAPER), f'<path d="M7.5 {y1}V{y2}M832.5 {y1}V{y2}" stroke="{INK}"/>']
+    if top or bottom:
+        p.append(f'<path d="M7.5 {y1 if top else y2}H832.5" stroke="{INK}"/>')
+    return p
+
+
+def back_page():
+    save("more-heading", 840, 66, "Also in print",
+         strip(66, top=True) + heading("Also in print", "more projects"))
     for name, title, about, stack in MORE:
-        p = [rect(0, 0, 840, 46, PAPER), rect(7.5, 5.5, 825, 35, "none", stroke=INK),
-             text(24, 28, title, 15, font_weight=700), text(228, 28, about, 13, font_style="italic"),
-             text(816, 28, f"{stack}  →", 12, MUTED, MONO, text_anchor="end")]
-        save(name, 840, 46, f"{title}: {about}", p)
-    save("more-heading", 840, 66, "Also in print", sheet(840, 66) + [
-        text(420, 40, "ALSO IN PRINT", 14, text_anchor="middle", font_weight=700, letter_spacing=4)])
+        p = strip(42) + [text(28, 26, title, 15, font_weight=700), text(232, 26, about, 13, font_style="italic"),
+                         text(812, 26, f"{stack}  \u2192", 12, MUTED, MONO, text_anchor="end"),
+                         rect(28, 41, 784, .5, opacity=.35)]
+        save(name, 840, 42, f"{title}: {about}", p)
 
-
-def certifications():
-    badges = [("2_GEMINI_BADGE.png", "University Student", "Google Gemini"),
-              ("3_GEMINI_BADGE_EDU.png", "Educator", "Google Gemini"),
-              ("13_GEN-AI-INACTION.png", "Gen AI in Action", "IBM")]
-    p = sheet(840, 230) + heading("Certifications")
-    for i, (file, title, issuer) in enumerate(badges):
-        local = ASSETS / "badges" / file
-        data = (local.read_bytes() if local.exists() else
-                fetch(f"https://raw.githubusercontent.com/{USER}/{USER}/HEAD/assets/badges/{file}"))
-        x = 160 + i * 260
-        p += [embed(x - 70, 68, 140, 100, data, "image/png"),
-              text(x, 192, title, 15, text_anchor="middle", font_weight=700),
-              text(x, 210, issuer, 12, MUTED, text_anchor="middle", font_style="italic")]
-    save("certifications", 840, 230, "Certifications: Google Gemini University Student and Educator, IBM Gen AI in Action", p)
+    p = strip(204) + [rect(28, 24, 784, 2), rect(28, 28, 784, .7),
+                      text(28, 54, "CERTIFICATIONS COMPLETED", 14, font_weight=700, letter_spacing=2)]
+    for i, (title, issuer, logos) in enumerate(CERTIFICATIONS):
+        x = 28 + i * 270
+        for j, logo in enumerate(logos):
+            icon = fetch(f"https://cdn.simpleicons.org/{logo}")
+            p.append(embed(x + j * 40, 74, 30, 30, icon, "image/svg+xml"))
+        p += [text(x, 130, title, 17, font_weight=700),
+              text(x, 149, issuer, 12, MUTED, font_style="italic")]
+    p.append(text(420, 184, "and many more", 13, MUTED, text_anchor="middle", font_style="italic"))
+    names = ", ".join(f"{t} ({i})" for t, i, _ in CERTIFICATIONS)
+    save("certifications", 840, 204, f"Certifications completed: {names}, and many more", p)
 
 
 def contact():
-    p = sheet(840, 110)
-    p += [text(32, 48, "Letters to the editor", 24, font_weight=700, font_style="italic"),
-          text(32, 76, "Internships, projects, or a problem worth solving.", 14),
-          rect(560, 30, 248, 50), text(684, 61, "ganathavinash.site →", 16, PAPER, text_anchor="middle", font_weight=700)]
-    save("contact", 840, 110, "Contact me at ganathavinash.site", p)
+    p = strip(112, bottom=True) + [rect(28, 8, 784, 2), rect(28, 12, 784, .7),
+        text(28, 58, "Letters to the editor", 24, font_weight=700, font_style="italic"),
+        text(28, 84, "Internships, projects, or a problem worth solving.", 14),
+        rect(564, 40, 248, 46), text(688, 69, "ganathavinash.site \u2192", 16, PAPER,
+                                     text_anchor="middle", font_weight=700)]
+    save("contact", 840, 112, "Contact me at ganathavinash.site", p)
 
 
 if __name__ == "__main__":
@@ -404,5 +420,5 @@ if __name__ == "__main__":
     contest(lc)
     tech_stack()
     projects()
-    certifications()
+    back_page()
     contact()
