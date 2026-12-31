@@ -1,0 +1,37 @@
+name: Update the room
+
+# Redraws the closing card with Chennai's weather and the latest commits. The picture lives on
+# its own "live" branch as a single commit, so the history of main stays clean.
+on:
+  schedule:
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+  push:
+    paths: ["scripts/room.py", ".github/workflows/room.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: room
+  cancel-in-progress: true
+
+jobs:
+  room:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/room.py "$RUNNER_TEMP/live"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          cd "$RUNNER_TEMP/live"
+          git init -q -b live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add room.svg
+          git commit -qm "Update the room"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" live
+        env:
+          TOKEN: ${{ github.token }}
