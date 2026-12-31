@@ -20,6 +20,11 @@ WEATHER = ("https://api.open-meteo.com/v1/forecast?latitude=13.0827&longitude=80
 WALL, SHADE, WOOD, DARK_WOOD = "#e9e2d1", "#e4ddcb", "#a5621d", "#6f3b0c"
 AMBER, SAND, LEAF, DEEP_LEAF = "#cc9043", "#e5bf85", "#7f9f68", "#4a7442"
 
+# Shorter names, so more of each commit message fits on the screen.
+NICKNAMES = {"RAG-based-Triage-solution-software-for-support-tickets": "RAG-Triage", "Quantum_CAPS": "Qrious",
+             "The_Secret_Santa": "SecretSanta", "SentryX_EMB_IITM": "SentryX", "Retro_Games_Handled_ESP32": "RetroGames",
+             "Ganath-Avinash": "profile"}
+
 
 def sky_kind(code):
     """Open-Meteo's WMO weather code -> (what to draw, words for the caption)."""
@@ -167,8 +172,8 @@ def laptop(log):
                 out.append(text(x + 10, base, left, 10.5, PAPER, MONO, font_weight=700))
             else:
                 out += [text(x + 10, base, left, 10.5, "#8f897b", MONO),
-                        text(x + 54, base, short(repo, 13), 10.5, SAND, MONO),
-                        text(x + 142, base, short(message, 25), 10.5, "#b4c49b", MONO)]
+                        text(x + 54, base, short(NICKNAMES.get(repo, repo), 11), 10.5, SAND, MONO),
+                        text(x + 128, base, short(message, 28), 10.5, "#b4c49b", MONO)]
         return out
 
     length = len(rows) * line
