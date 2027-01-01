@@ -1,3 +1,4 @@
+<img width="100%" alt="Hello" src="https://github.com/user-attachments/assets/1982c087-9b45-4457-8815-af723705419e" />
 
 
 <p align="center"><img src="assets/newspaper.svg" width="100%" alt="The Commit Times: my year on GitHub and LeetCode" /></p>
